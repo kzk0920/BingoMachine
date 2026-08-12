@@ -86,7 +86,7 @@ function remaining() { const used = new Set(state.history); return Array.from({l
 function renderBoard() {
   const portrait = innerHeight >= innerWidth, fragment = document.createDocumentFragment(); board.replaceChildren();
   board.style.gridTemplateColumns = `repeat(${portrait ? 5 : 16}, 1fr)`; board.style.gridTemplateRows = `repeat(${portrait ? 16 : 5}, 1fr)`;
-  const add = (text, number, header = false) => { const cell = document.createElement("div"); cell.className = "cell" + (header ? " header" : ""); cell.textContent = text; const group = header ? LETTERS.indexOf(text) : Math.floor((number - 1) / 15); cell.style.background = COLORS[group]; cell.style.color = group === 1 ? "#241f00" : "white"; if (!header) cell.dataset.number = number; fragment.append(cell); };
+  const add = (text, number, header = false) => { const cell = document.createElement("div"); cell.className = "cell" + (header ? " header" : ""); cell.textContent = text; const group = header ? LETTERS.indexOf(text) : Math.floor((number - 1) / 15); cell.style.background = COLORS[group]; cell.style.color = header ? COLORS[group] : group === 1 ? "#241f00" : "white"; if (!header) cell.dataset.number = number; fragment.append(cell); };
   if (portrait) { LETTERS.forEach(letter => add(letter, 0, true)); for (let row = 0; row < 15; row++) for (let col = 0; col < 5; col++) add(String(col * 15 + row + 1), col * 15 + row + 1); }
   else { for (let row = 0; row < 5; row++) { add(LETTERS[row], 0, true); for (let col = 1; col <= 15; col++) add(String(row * 15 + col), row * 15 + col); } }
   board.append(fragment); updateCells();
