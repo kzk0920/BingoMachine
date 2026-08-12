@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="analog_caption">#ECEFF1</color>
+    <color name="history_table_header">#37474F</color>
+</resources>

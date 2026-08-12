@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="board_grid_width">1dp</dimen>
+    <dimen name="board_head_width">3dp</dimen>
+    <dimen name="screen_padding">8dp</dimen>
+    <dimen name="history_horizontal_padding">20dp</dimen>
+    <dimen name="history_top_padding">4dp</dimen>
+    <dimen name="history_bottom_padding">8dp</dimen>
+    <dimen name="history_text_vertical_padding">12dp</dimen>
+    <dimen name="history_text_size">20sp</dimen>
+    <dimen name="history_table_cell_horizontal_padding">12dp</dimen>
+    <dimen name="history_table_cell_vertical_padding">8dp</dimen>
+    <dimen name="history_table_divider_width">1dp</dimen>
+</resources>

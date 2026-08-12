@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="draw_animation_interval_ms">80</integer>
+    <integer name="latest_number_blink_interval_ms">500</integer>
+    <fraction name="history_dialog_height">70%</fraction>
+    <integer name="analog_eject_speech_delay_ms">650</integer>
+</resources>

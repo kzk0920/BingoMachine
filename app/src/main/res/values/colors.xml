@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bingo_b">#DC2D2D</color>
+    <color name="bingo_i">#E6B40F</color>
+    <color name="bingo_n">#239B4B</color>
+    <color name="bingo_g">#2369CD</color>
+    <color name="bingo_o">#8741B4</color>
+    <color name="board_grid">#FFFFFF</color>
+    <color name="color_accent">#37474F</color>
+    <color name="system_bar">#ECEFF1</color>
+    <color name="icon_background">#F4E6B5</color>
+    <color name="board_header_background_light">#FAFAFA</color>
+    <color name="board_header_background_dark">#202124</color>
+    <color name="history_table_header">#E0E0E0</color>
+    <color name="history_table_divider">#9E9E9E</color>
+    <color name="analog_background_light">#FFF8E7</color>
+    <color name="analog_background_dark">#171A22</color>
+    <color name="analog_cage_glow">#DFAF2B</color>
+    <color name="analog_hand">#E6AD7B</color>
+    <color name="analog_caption">#455A64</color>
+    <color name="analog_stand">#142C50</color>
+    <color name="analog_cage_gold">#D7A61E</color>
+    <color name="analog_cage_inside">#4B3A24</color>
+    <color name="analog_handle_grip">#173A69</color>
+    <color name="analog_sleeve">#3F51B5</color>
+    <color name="analog_rack">#26384A</color>
+</resources>

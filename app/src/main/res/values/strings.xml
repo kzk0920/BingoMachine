@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ビンゴマシン</string>
+    <string name="board_content_description">1から75までのビンゴ数字盤</string>
+    <string name="draw_start">抽選スタート</string>
+    <string name="draw_stop">抽選ストップ</string>
+    <string name="history_button">履歴表示 (%1$d)</string>
+    <string name="history_title">抽選履歴</string>
+    <string name="history_order_drawn">抽選された順</string>
+    <string name="history_order_number">数字の小さい順</string>
+    <string name="history_empty">まだ抽選されていません</string>
+    <string name="history_separator" translatable="false">  </string>
+    <string name="close">閉じる</string>
+    <string name="draw_result_speech">%1$sの%2$d</string>
+    <string name="history_table_position">表示順</string>
+    <string name="history_table_number">抽選番号</string>
+    <string name="history_number_format" translatable="false">%1$s %2$d</string>
+    <string name="mode_digital">デジタル</string>
+    <string name="mode_analog">アナログ</string>
+    <string name="analog_ready">ハンドルを回して抽選しましょう</string>
+    <string name="analog_machine_content_description">手回し式ビンゴ抽選機</string>
+    <string-array name="bingo_letters" translatable="false">
+        <item>B</item>
+        <item>I</item>
+        <item>N</item>
+        <item>G</item>
+        <item>O</item>
+    </string-array>
+</resources>
