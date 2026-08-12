@@ -243,13 +243,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         refreshControls();
         startLatestNumberBlink();
         playDrawComplete();
-        if (analogMode) {
-            handler.postDelayed(() -> speakDrawResult(selectedNumber),
-                    getResources().getInteger(
-                            R.integer.analog_eject_speech_delay_ms));
-        } else {
-            speakDrawResult(selectedNumber);
-        }
+        int speechDelay = getResources().getInteger(analogMode
+                ? R.integer.analog_eject_speech_delay_ms
+                : R.integer.digital_complete_speech_delay_ms);
+        handler.postDelayed(() -> speakDrawResult(selectedNumber), speechDelay);
     }
 
     private void setAnalogMode(boolean value) {
@@ -277,6 +274,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 && languageStatus != TextToSpeech.LANG_NOT_SUPPORTED;
         textToSpeech.setSpeechRate(0.9f);
         textToSpeech.setPitch(1.0f);
+        textToSpeech.setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build());
         if (textToSpeechReady && pendingSpeechNumber != null) {
             Integer number = pendingSpeechNumber;
             pendingSpeechNumber = null;
@@ -293,14 +294,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         String[] letters = getResources().getStringArray(R.array.bingo_letters);
         String letter = letters[(number - 1) / 15];
         String speech = getString(R.string.draw_result_speech, letter, number);
+        Bundle speechParameters = new Bundle();
+        speechParameters.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME,
+                getResources().getFraction(R.fraction.speech_volume, 1, 1));
         textToSpeech.speak(speech, TextToSpeech.QUEUE_FLUSH,
-                null, "bingo-result-" + number);
+                speechParameters, "bingo-result-" + number);
     }
 
     private void initializeSounds() {
         AudioAttributes audioAttributes = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                 .build();
         soundPool = new SoundPool.Builder()
                 .setMaxStreams(2)
@@ -321,7 +325,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private void playDrawLoop() {
         if (!soundsLoaded || drawLoopStreamId != 0) return;
         int soundId = analogMode ? analogLoopSoundId : drawLoopSoundId;
-        float volume = analogMode ? 0.72f : 0.55f;
+        float volume = getResources().getFraction(analogMode
+                ? R.fraction.analog_draw_volume
+                : R.fraction.digital_draw_volume, 1, 1);
         drawLoopStreamId = soundPool.play(soundId,
                 volume, volume, 1, -1, 1.0f);
     }
@@ -335,8 +341,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private void playDrawComplete() {
         if (!soundsLoaded) return;
         int soundId = analogMode ? analogEjectSoundId : drawCompleteSoundId;
+        float volume = getResources().getFraction(
+                R.fraction.draw_complete_volume, 1, 1);
         soundPool.play(soundId,
-                0.85f, 0.85f, 2, 0, 1.0f);
+                volume, volume, 2, 0, 1.0f);
     }
 
     private void startLatestNumberBlink() {

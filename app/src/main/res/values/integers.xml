@@ -4,4 +4,9 @@
     <integer name="latest_number_blink_interval_ms">500</integer>
     <fraction name="history_dialog_height">70%</fraction>
     <integer name="analog_eject_speech_delay_ms">650</integer>
+    <integer name="digital_complete_speech_delay_ms">450</integer>
+    <fraction name="digital_draw_volume">38%</fraction>
+    <fraction name="analog_draw_volume">45%</fraction>
+    <fraction name="draw_complete_volume">52%</fraction>
+    <fraction name="speech_volume">100%</fraction>
 </resources>
