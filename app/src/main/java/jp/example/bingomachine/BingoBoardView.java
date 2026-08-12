@@ -84,6 +84,7 @@ public class BingoBoardView extends View {
 
     public void setLatestNumber(Integer number) {
         latestNumber = number;
+        latestNumberVisible = true;
         invalidate();
     }
 

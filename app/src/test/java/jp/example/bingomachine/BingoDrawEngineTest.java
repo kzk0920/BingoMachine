@@ -74,4 +74,16 @@ public class BingoDrawEngineTest {
         assertFalse(engine.getRemainingNumbers().contains(75));
         assertFalse(engine.getRemainingNumbers().contains(next));
     }
+
+    @Test
+    public void reset_clearsHistoryAndMakesAllNumbersAvailableAgain() {
+        BingoDrawEngine engine = new BingoDrawEngine(new Random(42L));
+        engine.restoreHistory(Arrays.asList(1, 20, 35, 60, 75));
+
+        engine.reset();
+
+        assertTrue(engine.getHistory().isEmpty());
+        assertEquals(75, engine.getRemainingNumbers().size());
+        assertFalse(engine.isComplete());
+    }
 }
