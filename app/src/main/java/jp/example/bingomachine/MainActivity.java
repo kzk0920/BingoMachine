@@ -142,11 +142,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         digitalModeButton = new RadioButton(this);
         digitalModeButton.setId(View.generateViewId());
         digitalModeButton.setText(R.string.mode_digital);
-        configureTvFocus(digitalModeButton);
         analogModeButton = new RadioButton(this);
         analogModeButton.setId(View.generateViewId());
         analogModeButton.setText(R.string.mode_analog);
-        configureTvFocus(analogModeButton);
         modeGroup.addView(digitalModeButton);
         modeGroup.addView(analogModeButton);
         (analogMode ? analogModeButton : digitalModeButton).setChecked(true);
@@ -154,12 +152,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 setAnalogMode(checkedId == analogModeButton.getId()));
 
         toggleButton = new Button(this);
-        toggleButton.setId(View.generateViewId());
-        configureTvFocus(toggleButton);
         toggleButton.setOnClickListener(view -> toggleDrawing());
         historyButton = new Button(this);
-        historyButton.setId(View.generateViewId());
-        configureTvFocus(historyButton);
         historyButton.setOnClickListener(view -> showHistory());
 
         LinearLayout controls = new LinearLayout(this);
@@ -169,14 +163,6 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         controls.addView(toggleButton, buttonParams);
         controls.addView(historyButton, new LinearLayout.LayoutParams(buttonParams));
-        digitalModeButton.setNextFocusRightId(analogModeButton.getId());
-        digitalModeButton.setNextFocusDownId(toggleButton.getId());
-        analogModeButton.setNextFocusLeftId(digitalModeButton.getId());
-        analogModeButton.setNextFocusDownId(historyButton.getId());
-        toggleButton.setNextFocusUpId(digitalModeButton.getId());
-        toggleButton.setNextFocusRightId(historyButton.getId());
-        historyButton.setNextFocusUpId(analogModeButton.getId());
-        historyButton.setNextFocusLeftId(toggleButton.getId());
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -196,7 +182,6 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         updateModeVisibility();
 
         refreshControls();
-        toggleButton.requestFocus();
         if (drawing) {
             handler.post(previewTask);
             playDrawLoop();
@@ -352,19 +337,6 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         toggleButton.setEnabled(drawing || !drawEngine.isComplete());
         historyButton.setText(getString(
                 R.string.history_button, drawEngine.getHistory().size()));
-    }
-
-    private void configureTvFocus(View view) {
-        view.setFocusable(true);
-        view.setFocusableInTouchMode(false);
-        view.setOnFocusChangeListener((focusedView, hasFocus) -> {
-            focusedView.animate()
-                    .scaleX(hasFocus ? 1.08f : 1.0f)
-                    .scaleY(hasFocus ? 1.08f : 1.0f)
-                    .setDuration(120L)
-                    .start();
-            focusedView.setAlpha(hasFocus ? 1.0f : 0.82f);
-        });
     }
 
     private void showHistory() {
