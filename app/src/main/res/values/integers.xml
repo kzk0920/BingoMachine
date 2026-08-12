@@ -4,4 +4,5 @@
     <integer name="latest_number_blink_interval_ms">500</integer>
     <fraction name="history_dialog_height">70%</fraction>
     <integer name="analog_eject_speech_delay_ms">650</integer>
+    <fraction name="tv_focused_scale">104%</fraction>
 </resources>

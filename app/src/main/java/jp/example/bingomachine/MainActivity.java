@@ -165,8 +165,16 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
         controls.setGravity(Gravity.CENTER);
+        controls.setClipChildren(false);
+        controls.setClipToPadding(false);
+        int controlVerticalPadding = getResources().getDimensionPixelSize(
+                R.dimen.tv_control_vertical_padding);
+        controls.setPadding(0, controlVerticalPadding, 0, controlVerticalPadding);
         LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        int buttonMargin = getResources().getDimensionPixelSize(
+                R.dimen.tv_control_button_margin);
+        buttonParams.setMargins(buttonMargin, 0, buttonMargin, 0);
         controls.addView(toggleButton, buttonParams);
         controls.addView(historyButton, new LinearLayout.LayoutParams(buttonParams));
         digitalModeButton.setNextFocusRightId(analogModeButton.getId());
@@ -358,9 +366,11 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         view.setFocusable(true);
         view.setFocusableInTouchMode(false);
         view.setOnFocusChangeListener((focusedView, hasFocus) -> {
+            float focusedScale = getResources().getFraction(
+                    R.fraction.tv_focused_scale, 1, 1);
             focusedView.animate()
-                    .scaleX(hasFocus ? 1.08f : 1.0f)
-                    .scaleY(hasFocus ? 1.08f : 1.0f)
+                    .scaleX(hasFocus ? focusedScale : 1.0f)
+                    .scaleY(hasFocus ? focusedScale : 1.0f)
                     .setDuration(120L)
                     .start();
             focusedView.setAlpha(hasFocus ? 1.0f : 0.82f);

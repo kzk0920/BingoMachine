@@ -11,4 +11,6 @@
     <dimen name="history_table_cell_horizontal_padding">12dp</dimen>
     <dimen name="history_table_cell_vertical_padding">8dp</dimen>
     <dimen name="history_table_divider_width">1dp</dimen>
+    <dimen name="tv_control_button_margin">12dp</dimen>
+    <dimen name="tv_control_vertical_padding">8dp</dimen>
 </resources>
