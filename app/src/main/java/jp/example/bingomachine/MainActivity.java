@@ -2,6 +2,7 @@ package jp.example.bingomachine;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.SoundPool;
 import android.graphics.Color;
@@ -35,6 +36,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private static final String KEY_HISTORY = "history";
     private static final String KEY_DRAWING = "drawing";
     private static final String KEY_ANALOG_MODE = "analog_mode";
+    private static final String PREFERENCES_NAME = "bingo_session";
+    private static final String PREFERENCE_HISTORY = "persistent_history";
+    private static final String PREFERENCE_DRAWING = "persistent_drawing";
+    private static final String PREFERENCE_ANALOG_MODE = "persistent_analog_mode";
 
     private BingoBoardView board;
     private AnalogBingoView analogView;
@@ -42,6 +47,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private RadioButton analogModeButton;
     private Button toggleButton;
     private Button historyButton;
+    private Button resetButton;
     private final BingoDrawEngine drawEngine = new BingoDrawEngine();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new MersenneTwisterRandom();
@@ -61,6 +67,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private TextToSpeech textToSpeech;
     private boolean textToSpeechReady;
     private Integer pendingSpeechNumber;
+    private SharedPreferences preferences;
 
     private final Runnable blinkTask = new Runnable() {
         @Override
@@ -111,8 +118,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE);
         initializeSounds();
         textToSpeech = new TextToSpeech(this, this);
+        restorePersistentState();
         if (savedInstanceState != null) {
             ArrayList<Integer> savedHistory = savedInstanceState.getIntegerArrayList(KEY_HISTORY);
             drawEngine.restoreHistory(savedHistory);
@@ -161,6 +170,11 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         historyButton.setId(View.generateViewId());
         configureTvFocus(historyButton);
         historyButton.setOnClickListener(view -> showHistory());
+        resetButton = new Button(this);
+        resetButton.setId(View.generateViewId());
+        configureTvFocus(resetButton);
+        resetButton.setText(R.string.reset_button);
+        resetButton.setOnClickListener(view -> showResetConfirmation());
 
         LinearLayout controls = new LinearLayout(this);
         controls.setOrientation(LinearLayout.HORIZONTAL);
@@ -177,6 +191,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         buttonParams.setMargins(buttonMargin, 0, buttonMargin, 0);
         controls.addView(toggleButton, buttonParams);
         controls.addView(historyButton, new LinearLayout.LayoutParams(buttonParams));
+        controls.addView(resetButton, new LinearLayout.LayoutParams(buttonParams));
         digitalModeButton.setNextFocusRightId(analogModeButton.getId());
         digitalModeButton.setNextFocusDownId(toggleButton.getId());
         analogModeButton.setNextFocusLeftId(digitalModeButton.getId());
@@ -185,6 +200,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         toggleButton.setNextFocusRightId(historyButton.getId());
         historyButton.setNextFocusUpId(analogModeButton.getId());
         historyButton.setNextFocusLeftId(toggleButton.getId());
+        historyButton.setNextFocusRightId(resetButton.getId());
+        resetButton.setNextFocusUpId(analogModeButton.getId());
+        resetButton.setNextFocusLeftId(historyButton.getId());
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -223,6 +241,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         latestNumberVisible = true;
         board.setLatestNumberVisible(true);
         drawing = true;
+        savePersistentState();
         prepareAnimationSequence();
         board.setDrawing(true);
         analogView.setDrawing(true);
@@ -248,6 +267,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
         analogView.setHistory(drawEngine.getHistory());
         analogView.showResult(selectedNumber);
+        savePersistentState();
         refreshControls();
         startLatestNumberBlink();
         playDrawComplete();
@@ -263,6 +283,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private void setAnalogMode(boolean value) {
         if (analogMode == value) return;
         analogMode = value;
+        savePersistentState();
         updateModeVisibility();
         if (drawing) {
             stopDrawLoop();
@@ -360,6 +381,80 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         toggleButton.setEnabled(drawing || !drawEngine.isComplete());
         historyButton.setText(getString(
                 R.string.history_button, drawEngine.getHistory().size()));
+    }
+
+    private void showResetConfirmation() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_title)
+                .setMessage(R.string.reset_message)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.reset_confirm,
+                        (dialog, which) -> resetSession())
+                .show();
+    }
+
+    private void resetSession() {
+        handler.removeCallbacks(previewTask);
+        handler.removeCallbacks(blinkTask);
+        stopDrawLoop();
+        if (textToSpeechReady) textToSpeech.stop();
+        pendingSpeechNumber = null;
+        drawing = false;
+        analogMode = false;
+        drawEngine.reset();
+        animationSequence.clear();
+        animationIndex = 0;
+        latestNumberVisible = true;
+
+        board.setDrawing(false);
+        board.setAnimationHead(-1);
+        board.setPreviewNumbers(Collections.emptySet());
+        board.setDrawnNumbers(Collections.emptySet());
+        board.setLatestNumber(null);
+        analogView.setDrawing(false);
+        analogView.setHistory(Collections.emptyList());
+        analogView.restoreResult(null);
+        digitalModeButton.setChecked(true);
+        updateModeVisibility();
+        refreshControls();
+        savePersistentState();
+        toggleButton.requestFocus();
+    }
+
+    private void restorePersistentState() {
+        String encodedHistory = preferences.getString(PREFERENCE_HISTORY, "");
+        ArrayList<Integer> restoredHistory = new ArrayList<>();
+        if (encodedHistory != null && !encodedHistory.isEmpty()) {
+            for (String value : encodedHistory.split(",")) {
+                try {
+                    restoredHistory.add(Integer.parseInt(value));
+                } catch (NumberFormatException ignored) {
+                    restoredHistory.clear();
+                    break;
+                }
+            }
+        }
+        try {
+            drawEngine.restoreHistory(restoredHistory);
+        } catch (IllegalArgumentException ignored) {
+            drawEngine.reset();
+        }
+        drawing = preferences.getBoolean(PREFERENCE_DRAWING, false)
+                && !drawEngine.isComplete();
+        analogMode = preferences.getBoolean(PREFERENCE_ANALOG_MODE, false);
+    }
+
+    private void savePersistentState() {
+        StringBuilder encodedHistory = new StringBuilder();
+        for (int number : drawEngine.getHistory()) {
+            if (encodedHistory.length() > 0) encodedHistory.append(',');
+            encodedHistory.append(number);
+        }
+        preferences.edit()
+                .putString(PREFERENCE_HISTORY, encodedHistory.toString())
+                .putBoolean(PREFERENCE_DRAWING, drawing)
+                .putBoolean(PREFERENCE_ANALOG_MODE, analogMode)
+                .commit();
     }
 
     private void configureTvFocus(View view) {
@@ -493,10 +588,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
+        savePersistentState();
         outState.putIntegerArrayList(KEY_HISTORY, new ArrayList<>(drawEngine.getHistory()));
         outState.putBoolean(KEY_DRAWING, drawing);
         outState.putBoolean(KEY_ANALOG_MODE, analogMode);
         super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onPause() {
+        savePersistentState();
+        super.onPause();
     }
 
     @Override

@@ -5,6 +5,11 @@
     <string name="draw_start">抽選スタート</string>
     <string name="draw_stop">抽選ストップ</string>
     <string name="history_button">履歴表示 (%1$d)</string>
+    <string name="reset_button">リセット</string>
+    <string name="reset_title">抽選をリセット</string>
+    <string name="reset_message">抽選履歴をすべて消去して、最初からやり直しますか？</string>
+    <string name="reset_confirm">リセットする</string>
+    <string name="cancel">キャンセル</string>
     <string name="history_title">抽選履歴</string>
     <string name="history_order_drawn">抽選された順</string>
     <string name="history_order_number">数字の小さい順</string>

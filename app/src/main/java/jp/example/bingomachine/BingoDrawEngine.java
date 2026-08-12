@@ -73,4 +73,8 @@ public class BingoDrawEngine {
     public boolean isComplete() {
         return history.size() == MAX_NUMBER;
     }
+
+    public void reset() {
+        history.clear();
+    }
 }
