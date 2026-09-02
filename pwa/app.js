@@ -81,10 +81,12 @@ function loadState() {
     if (value && validHistory(value.history)) {
       const players = Array.isArray(value.players) ? value.players.filter(player => player && typeof player.name === "string" && BingoCore.validCard(player.card)).slice(0, 8) : [];
       const winners = Array.isArray(value.winners) ? [...new Set(value.winners.filter(index => Number.isInteger(index) && index >= 0 && index < players.length))] : [];
-      return { history: value.history, mode: value.mode === "analog" ? "analog" : "digital", playMode: value.playMode === "virtual" ? "virtual" : "paper", drawing: !!value.drawing && value.history.length < 75, players, winnerTarget: Math.max(1, Math.min(players.length || 1, Number(value.winnerTarget) || 1)), winners };
+      const savedPlaces = value.winnerPlaces && typeof value.winnerPlaces === "object" ? value.winnerPlaces : {};
+      const winnerPlaces = Object.fromEntries(winners.map((index, order) => [index, Number.isInteger(savedPlaces[index]) && savedPlaces[index] > 0 ? savedPlaces[index] : order + 1]));
+      return { history: value.history, mode: value.mode === "analog" ? "analog" : "digital", playMode: value.playMode === "virtual" ? "virtual" : "paper", drawing: !!value.drawing && value.history.length < 75, players, winnerTarget: Math.max(1, Math.min(players.length || 1, Number(value.winnerTarget) || 1)), winners, winnerPlaces };
     }
   } catch (_) {}
-  return { history: [], mode: "digital", playMode: "paper", drawing: false, players: [], winnerTarget: 1, winners: [] };
+  return { history: [], mode: "digital", playMode: "paper", drawing: false, players: [], winnerTarget: 1, winners: [], winnerPlaces: {} };
 }
 function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 function letterOf(number) { return LETTERS[Math.floor((number - 1) / 15)]; }
@@ -127,11 +129,13 @@ async function toggleDrawing() {
     clearInterval(previewTimer); previewTimer = 0; audio.stopLoop(); const pool = remaining(), number = pool[rng.int(pool.length)];
     const previous = new Set(state.history), events = [];
     state.history.push(number); state.drawing = false; preview.clear();
+    const newWinners = [];
     if (state.playMode === "virtual") state.players.forEach((player, index) => {
       const before = BingoCore.evaluateCard(player.card, previous).status, after = BingoCore.evaluateCard(player.card, state.history).status;
-      if (after === "bingo" && before !== "bingo") { if (!state.winners.includes(index)) state.winners.push(index); events.push(`${player.name}さん、ビンゴ！`); }
+      if (after === "bingo" && before !== "bingo") { newWinners.push(index); events.push(`${player.name}さん、ビンゴ！`); }
       else if (after === "reach" && before === "playing") events.push(`${player.name}さん、リーチ！`);
     });
+    if (newWinners.length) { const ranking = BingoCore.awardTiedWinners(state.winners, state.winnerPlaces, newWinners); state.winners = ranking.winners; state.winnerPlaces = ranking.places; }
     audio.complete(state.mode === "analog"); setTimeout(() => speakResult(number, events), state.mode === "analog" ? 650 : 450);
   }
   saveState(); updateUi();
@@ -151,7 +155,7 @@ function renderVirtualCards() {
     LETTERS.forEach((letter, column) => { const header = document.createElement("div"); header.className = "card-cell card-header"; header.textContent = letter; header.style.color = COLORS[column]; grid.append(header); });
     player.card.forEach((number, index) => { const cell = document.createElement("div"); cell.className = "card-cell"; if (number === null) { cell.textContent = "FREE"; cell.classList.add("free", "marked"); } else { cell.textContent = number; cell.style.color = COLORS[index % 5]; if (result.marked[index]) cell.classList.add("marked"); } grid.append(cell); });
     const name = document.createElement("div"), status = document.createElement("div"); name.className = "player-name"; name.textContent = player.name; status.className = "player-status";
-    status.textContent = result.status === "bingo" ? `🎉 BINGO（${state.winners.indexOf(playerIndex) + 1 || "-"}着）` : result.status === "reach" ? `リーチ ${result.reachCount}本` : "抽選中";
+    status.textContent = result.status === "bingo" ? `🎉 BINGO（${state.winnerPlaces[playerIndex] || "-"}着）` : result.status === "reach" ? `リーチ ${result.reachCount}本` : "抽選中";
     article.append(grid, name, status); return article;
   }));
   el("gameStatus").textContent = !state.players.length ? "ゲーム設定をしてください" : gameFinished() ? `${state.winnerTarget}人がビンゴ：ゲーム終了` : `${state.players.length}人参加・先着${state.winnerTarget}人で終了・ビンゴ ${state.winners.length}人`;
@@ -171,7 +175,7 @@ function startVirtualGame(event) {
   event.preventDefault(); const inputs = Array.from(el("playerNames").querySelectorAll("input"));
   if (!inputs.every(input => input.reportValidity())) return;
   clearInterval(previewTimer); audio.stopLoop(); speechSynthesis.cancel();
-  state.history = []; state.drawing = false; state.playMode = "virtual"; state.players = inputs.map((input, index) => ({name: input.value.trim() || `参加者${index + 1}`, card: BingoCore.generateCard(randomUnit)})); state.winnerTarget = Number(el("winnerTarget").value); state.winners = []; preview.clear(); saveState(); el("cardSetupDialog").close(); updateUi();
+  state.history = []; state.drawing = false; state.playMode = "virtual"; state.players = inputs.map((input, index) => ({name: input.value.trim() || `参加者${index + 1}`, card: BingoCore.generateCard(randomUnit)})); state.winnerTarget = Number(el("winnerTarget").value); state.winners = []; state.winnerPlaces = {}; preview.clear(); saveState(); el("cardSetupDialog").close(); updateUi();
 }
 
 function drawMachine(time) {
@@ -188,7 +192,7 @@ function drawMachine(time) {
 
 el("drawButton").addEventListener("click", toggleDrawing); el("digitalMode").addEventListener("click",()=>setMode("digital")); el("analogMode").addEventListener("click",()=>setMode("analog")); el("paperPlay").addEventListener("click",()=>setPlayMode("paper")); el("virtualPlay").addEventListener("click",()=>setPlayMode("virtual"));
 el("historyButton").addEventListener("click",()=>{renderHistory();el("historyDialog").showModal()}); document.querySelectorAll('input[name="sort"]').forEach(input=>input.addEventListener("change",renderHistory));
-el("resetButton").addEventListener("click",()=>el("resetDialog").showModal()); el("confirmReset").addEventListener("click",()=>{clearInterval(previewTimer);audio.stopLoop();speechSynthesis.cancel();state.history=[];state.drawing=false;state.winners=[];preview.clear();saveState();updateUi()});
+el("resetButton").addEventListener("click",()=>el("resetDialog").showModal()); el("confirmReset").addEventListener("click",()=>{clearInterval(previewTimer);audio.stopLoop();speechSynthesis.cancel();state.history=[];state.drawing=false;state.winners=[];state.winnerPlaces={};preview.clear();saveState();updateUi()});
 for (let count = 2; count <= 8; count++) { const option = document.createElement("option"); option.value = count; option.textContent = `${count}人`; el("playerCount").append(option); }
 el("playerCount").addEventListener("change", updateNameInputs); el("cardSettingsButton").addEventListener("click", openCardSetup); el("startVirtualGame").addEventListener("click", startVirtualGame);
 addEventListener("resize",renderBoard); addEventListener("pagehide",saveState); document.addEventListener("visibilitychange",()=>{if(document.hidden){audio.stopLoop();saveState()}else if(state.drawing){audio.unlock().then(()=>audio.startLoop(state.mode==="analog"))}});

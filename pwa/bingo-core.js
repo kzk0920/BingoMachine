@@ -52,5 +52,13 @@
     });
   }
 
-  return { LINES, generateCard, evaluateCard, validCard };
+  function awardTiedWinners(winners, places, newWinnerIndices) {
+    const currentWinners = [...new Set(winners)], currentPlaces = {...places};
+    const newWinners = [...new Set(newWinnerIndices)].filter(index => !currentWinners.includes(index));
+    const place = currentWinners.length + 1;
+    for (const index of newWinners) currentPlaces[index] = place;
+    return { winners: currentWinners.concat(newWinners), places: currentPlaces };
+  }
+
+  return { LINES, generateCard, evaluateCard, validCard, awardTiedWinners };
 });
