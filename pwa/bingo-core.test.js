@@ -7,6 +7,8 @@ const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 0x100000000
 const card = generateCard(random);
 assert(validCard(card), "generated card must follow standard bingo ranges");
 assert.strictEqual(card[12], null, "center must be FREE");
+const columns = Array.from({length: 5}, (_, column) => card.filter((_, index) => index % 5 === column).filter(Number.isInteger));
+assert(columns.some(column => column.some((number, index) => index > 0 && number < column[index - 1])), "at least one column should retain shuffled row order");
 
 const firstRow = card.slice(0, 5);
 assert.strictEqual(evaluateCard(card, firstRow.slice(0, 3)).status, "playing");

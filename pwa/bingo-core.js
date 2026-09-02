@@ -17,7 +17,7 @@
       const j = Math.floor(random() * (i + 1));
       [values[i], values[j]] = [values[j], values[i]];
     }
-    return values.slice(0, 5).sort((a, b) => a - b);
+    return values.slice(0, 5);
   }
 
   function generateCard(random = Math.random) {
